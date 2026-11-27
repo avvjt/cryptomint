@@ -83,9 +83,84 @@ const Admin = () => {
     }
   };
 
+
+  const fetchUpiSettings = async () => {
+  try {
+    setSettingsLoading(true);
+    setSettingsError("");
+
+    const response = await fetch(
+      `${API}/api/admin/payment-settings/upi`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to load UPI settings");
+    }
+
+    setUpiSettings({
+      upiId: data.settings?.upiId || "",
+      payeeName: data.settings?.payeeName || "",
+      isActive: data.settings?.isActive ?? false,
+    });
+  } catch (error) {
+    setSettingsError(error.message);
+  } finally {
+    setSettingsLoading(false);
+  }
+};
+
+
+  const saveUpiSettings = async (e) => {
+  e.preventDefault();
+
+  try {
+    setSettingsSaving(true);
+    setSettingsError("");
+    setSettingsMessage("");
+
+    const response = await fetch(
+      `${API}/api/admin/payment-settings/upi`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(upiSettings),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to save UPI settings");
+    }
+
+    setUpiSettings({
+      upiId: data.settings.upiId,
+      payeeName: data.settings.payeeName,
+      isActive: data.settings.isActive,
+    });
+
+    setSettingsMessage("UPI settings saved successfully.");
+  } catch (error) {
+    setSettingsError(error.message);
+  } finally {
+    setSettingsSaving(false);
+  }
+};
+
   useEffect(() => {
-    fetchAdminData();
-  }, []);
+  fetchAdminData();
+  fetchUpiSettings();
+}, []);
 
   // ==========================================
   // UPDATE WITHDRAWAL
