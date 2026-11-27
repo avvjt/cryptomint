@@ -1020,6 +1020,110 @@ const Admin = () => {
           </div>
         )}
 
+        
+{activeTab === "upi-settings" && (
+  <div className="max-w-2xl rounded-2xl border border-white/10 bg-[#0d1117] overflow-hidden">
+
+    <div className="px-5 py-4 border-b border-white/10">
+      <h2 className="font-medium">UPI Payment Settings</h2>
+      <p className="text-xs text-gray-500 mt-1">
+        Manage the UPI details displayed to users when making deposits.
+      </p>
+    </div>
+
+    <form onSubmit={saveUpiSettings} className="p-5 space-y-5">
+
+      {settingsError && (
+        <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+          {settingsError}
+        </div>
+      )}
+
+      {settingsMessage && (
+        <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-400">
+          {settingsMessage}
+        </div>
+      )}
+
+      <div>
+        <label className="block text-sm text-gray-400 mb-2">
+          UPI ID
+        </label>
+
+        <input
+          type="text"
+          value={upiSettings.upiId}
+          onChange={(e) =>
+            setUpiSettings((prev) => ({
+              ...prev,
+              upiId: e.target.value,
+            }))
+          }
+          placeholder="example@upi"
+          required
+          disabled={settingsLoading || settingsSaving}
+          className="w-full rounded-xl border border-white/10 bg-[#07090d] px-4 py-3 text-sm text-white outline-none focus:border-white/30 disabled:opacity-50"
+        />
+      </div>
+
+      <div>
+        <label className="block text-sm text-gray-400 mb-2">
+          Payee Name
+        </label>
+
+        <input
+          type="text"
+          value={upiSettings.payeeName}
+          onChange={(e) =>
+            setUpiSettings((prev) => ({
+              ...prev,
+              payeeName: e.target.value,
+            }))
+          }
+          placeholder="Your business name"
+          required
+          disabled={settingsLoading || settingsSaving}
+          className="w-full rounded-xl border border-white/10 bg-[#07090d] px-4 py-3 text-sm text-white outline-none focus:border-white/30 disabled:opacity-50"
+        />
+      </div>
+
+      <label className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.02] p-4 cursor-pointer">
+        <div>
+          <p className="text-sm font-medium text-white">
+            Accept UPI Deposits
+          </p>
+          <p className="text-xs text-gray-500 mt-1">
+            Allow users to submit UPI deposit requests.
+          </p>
+        </div>
+
+        <input
+          type="checkbox"
+          checked={upiSettings.isActive}
+          onChange={(e) =>
+            setUpiSettings((prev) => ({
+              ...prev,
+              isActive: e.target.checked,
+            }))
+          }
+          disabled={settingsLoading || settingsSaving}
+          className="h-5 w-5 accent-white"
+        />
+      </label>
+
+      <button
+        type="submit"
+        disabled={settingsLoading || settingsSaving}
+        className="w-full rounded-xl bg-white px-5 py-3 text-sm font-semibold text-black hover:bg-gray-200 transition disabled:opacity-50"
+      >
+        {settingsSaving ? "Saving..." : "Save UPI Settings"}
+      </button>
+
+    </form>
+  </div>
+)}
+        
+
       </div>
     </div>
   );
