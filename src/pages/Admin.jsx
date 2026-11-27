@@ -563,6 +563,18 @@ const Admin = () => {
             </span>
           </button>
 
+          <button
+  onClick={() => setActiveTab("upi-settings")}
+  className={`flex items-center gap-2 px-4 md:px-5 py-2.5 rounded-lg text-sm font-medium transition ${
+    activeTab === "upi-settings"
+      ? "bg-white text-black shadow-lg"
+      : "text-gray-400 hover:text-white hover:bg-white/5"
+  }`}
+>
+  <Wallet size={16} />
+  UPI Settings
+</button>
+
         </div>
 
         {/* ======================================
