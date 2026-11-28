@@ -1,451 +1,426 @@
+
+import { useEffect, useState } from "react";
+
 import {
   ArrowDownToLine,
   CheckCircle2,
   Clock3,
   XCircle,
+  RefreshCw,
 } from "lucide-react";
 
-export default function DepositHistory({
+const API_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  "https://backendxmint.onrender.com";
 
-  history = [],
+export default function DepositHistory() {
+  const [deposits, setDeposits] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-}) {
+  useEffect(() => {
+    const fetchDeposits = async () => {
+      try {
+        const token = localStorage.getItem("token");
 
-  const demo = [
+        if (!token) {
+          setError("Please login to view deposit history.");
+          return;
+        }
 
-    {
-      id: 1,
-      amount: "500 USDT",
-      network: "TRC20",
-      hash: "TF82...9KQX",
-      status: "Completed",
-      date: "Today • 10:45 AM",
-    },
+        const res = await fetch(
+          `${API_URL}/api/deposits/history`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
 
-    {
-      id: 2,
-      amount: "1000 USDT",
-      network: "BEP20",
-      hash: "0x8a2...fd21",
-      status: "Pending",
-      date: "Yesterday",
-    },
+        const data = await res.json();
 
-    {
-      id: 3,
-      amount: "250 USDT",
-      network: "TRC20",
-      hash: "TR98...QW12",
-      status: "Rejected",
-      date: "Aug 03",
-    },
+        if (!res.ok || !data.success) {
+          throw new Error(
+            data.message || "Unable to load deposits."
+          );
+        }
 
-  ];
+        setDeposits(data.deposits || []);
+      } catch (err) {
+        console.error("Deposit history error:", err);
 
-  const deposits =
-    history.length ? history : demo;
+        setError(
+          err.message || "Unable to load deposit history."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDeposits();
+  }, []);
 
   return (
-
     <section
       className="
-      rounded-[32px]
-
-      border
-      border-white/5
-
-      bg-gradient-to-br
-
-      from-[#111318]
-
-      to-[#0D1119]
-
-      overflow-hidden
+        rounded-[32px]
+        border
+        border-white/5
+        bg-gradient-to-br
+        from-[#111318]
+        to-[#0D1119]
+        overflow-hidden
       "
     >
-
       {/* Header */}
 
       <div
         className="
-        flex
-
-        items-center
-
-        justify-between
-
-        border-b
-        border-white/5
-
-        p-6
+          flex
+          items-center
+          justify-between
+          border-b
+          border-white/5
+          p-6
         "
       >
-
         <div>
-
           <p
             className="
-            uppercase
-
-            tracking-[.25em]
-
-            text-xs
-
-            text-zinc-500
+              uppercase
+              tracking-[.25em]
+              text-xs
+              text-zinc-500
             "
           >
-
             History
-
           </p>
 
-          <h2
-            className="
-            mt-2
-
-            text-2xl
-
-            font-bold
-            "
-          >
-
+          <h2 className="mt-2 text-2xl font-bold">
             Recent Deposits
-
           </h2>
-
         </div>
-
-        <button
-          className="
-          rounded-full
-
-          bg-[#171B22]
-
-          px-5
-          py-2
-
-          text-sm
-
-          hover:bg-[#202633]
-          "
-        >
-
-          View All
-
-        </button>
-
       </div>
 
-      {/* Desktop */}
+      {/* Loading */}
 
-      <div className="hidden lg:block">
+      {loading && (
+        <div className="flex items-center justify-center gap-3 p-10 text-zinc-400">
+          <RefreshCw size={18} className="animate-spin" />
+          Loading deposits...
+        </div>
+      )}
 
-        {deposits.map((item) => (
+      {/* Error */}
 
-          <Row
-            key={item.id}
-            item={item}
+      {!loading && error && (
+        <div className="p-8 text-center text-sm text-red-400">
+          {error}
+        </div>
+      )}
+
+      {/* Empty State */}
+
+      {!loading && !error && deposits.length === 0 && (
+        <div className="p-10 text-center text-zinc-500">
+          <ArrowDownToLine
+            size={28}
+            className="mx-auto mb-3 opacity-50"
           />
 
-        ))}
+          <p>No deposits yet.</p>
+        </div>
+      )}
 
-      </div>
+      {/* Deposit Records */}
 
-      {/* Mobile */}
+      {!loading && !error && deposits.length > 0 && (
+        <>
+          {/* Desktop */}
 
-      <div className="lg:hidden">
+          <div className="hidden lg:block">
+            {deposits.map((item) => (
+              <Row
+                key={item._id}
+                item={item}
+              />
+            ))}
+          </div>
 
-        {deposits.map((item) => (
+          {/* Mobile */}
 
-          <MobileRow
-            key={item.id}
-            item={item}
-          />
-
-        ))}
-
-      </div>
-
+          <div className="lg:hidden">
+            {deposits.map((item) => (
+              <MobileRow
+                key={item._id}
+                item={item}
+              />
+            ))}
+          </div>
+        </>
+      )}
     </section>
-
   );
-
 }
 
-function Row({
+// =====================================================
+// STATUS HELPER
+// =====================================================
 
-  item,
+function getStatus(status) {
+  switch (status) {
+    case "CONFIRMED":
+      return {
+        label: "Completed",
+        Icon: CheckCircle2,
+        color: "text-[#00C076]",
+      };
 
-}) {
+    case "PENDING":
+      return {
+        label: "Pending",
+        Icon: Clock3,
+        color: "text-[#F6C344]",
+      };
 
-  const StatusIcon =
-    item.status === "Completed"
+    case "UNDER_REVIEW":
+      return {
+        label: "Under Review",
+        Icon: Clock3,
+        color: "text-[#F6C344]",
+      };
 
-      ? CheckCircle2
+    case "REJECTED":
+      return {
+        label: "Rejected",
+        Icon: XCircle,
+        color: "text-[#FF4D67]",
+      };
 
-      : item.status === "Pending"
+    case "FAILED":
+      return {
+        label: "Failed",
+        Icon: XCircle,
+        color: "text-[#FF4D67]",
+      };
 
-      ? Clock3
+    default:
+      return {
+        label: status || "Unknown",
+        Icon: Clock3,
+        color: "text-zinc-400",
+      };
+  }
+}
 
-      : XCircle;
+// =====================================================
+// AMOUNT HELPER
+// =====================================================
 
-  const statusColor =
+function getAmount(item) {
+  if (
+    item.paymentMethod === "UPI" ||
+    item.inrAmount != null
+  ) {
+    return `₹${Number(item.inrAmount).toLocaleString(
+      "en-IN"
+    )} → ${Number(item.amount).toFixed(4)} USDT`;
+  }
 
-    item.status === "Completed"
+  return `${item.amount} USDT`;
+}
 
-      ? "text-[#00C076]"
+// =====================================================
+// REFERENCE HELPER
+// =====================================================
 
-      : item.status === "Pending"
+function getReference(item) {
+  const reference =
+    item.utr || item.txHash || "No reference";
 
-      ? "text-[#F6C344]"
+  if (reference.length > 24) {
+    return `${reference.slice(0, 12)}...${reference.slice(-8)}`;
+  }
 
-      : "text-[#FF4D67]";
+  return reference;
+}
+
+// =====================================================
+// DATE HELPER
+// =====================================================
+
+function getDate(item) {
+  const date = item.submittedAt || item.createdAt;
+
+  if (!date) return "Date unavailable";
+
+  return new Date(date).toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+// =====================================================
+// DESKTOP ROW
+// =====================================================
+
+function Row({ item }) {
+  const status = getStatus(item.status);
+  const StatusIcon = status.Icon;
 
   return (
-
     <div
       className="
-      grid
-
-      grid-cols-[80px_1.2fr_1fr_180px_120px]
-
-      items-center
-
-      border-b
-      border-white/5
-
-      px-6
-      py-5
-
-      transition
-
-      hover:bg-[#171B22]
-
-      last:border-none
+        grid
+        grid-cols-[80px_1.2fr_1fr_180px_120px]
+        items-center
+        border-b
+        border-white/5
+        px-6
+        py-5
+        transition
+        hover:bg-[#171B22]
+        last:border-none
       "
     >
-
       <div
         className="
-        flex
-
-        h-12
-        w-12
-
-        items-center
-        justify-center
-
-        rounded-2xl
-
-        bg-[#1D66FF]/10
+          flex
+          h-12
+          w-12
+          items-center
+          justify-center
+          rounded-2xl
+          bg-[#1D66FF]/10
         "
       >
-
         <ArrowDownToLine
           size={20}
           className="text-[#1D66FF]"
         />
-
       </div>
 
       <div>
-
         <h3 className="font-semibold">
-
-          {item.amount}
-
+          {getAmount(item)}
         </h3>
 
         <p className="mt-1 text-sm text-zinc-500">
-
-          {item.network}
-
+          {item.paymentMethod === "UPI"
+            ? "UPI"
+            : item.network}
         </p>
-
       </div>
 
       <div>
-
         <p
           className="
-          font-mono
-
-          text-sm
-
-          text-zinc-400
+            break-all
+            font-mono
+            text-sm
+            text-zinc-400
           "
         >
-
-          {item.hash}
-
+          {getReference(item)}
         </p>
-
       </div>
 
       <div>
-
         <p className="text-sm text-zinc-500">
-
-          {item.date}
-
+          {getDate(item)}
         </p>
-
       </div>
 
       <div className="flex items-center gap-2">
-
         <StatusIcon
           size={18}
-          className={statusColor}
+          className={status.color}
         />
 
         <span
           className={`
-          text-sm
-
-          font-medium
-
-          ${statusColor}
+            text-sm
+            font-medium
+            ${status.color}
           `}
         >
-
-          {item.status}
-
+          {status.label}
         </span>
-
       </div>
-
     </div>
-
   );
-
 }
 
-function MobileRow({
+// =====================================================
+// MOBILE ROW
+// =====================================================
 
-  item,
-
-}) {
-
-  const StatusIcon =
-    item.status === "Completed"
-
-      ? CheckCircle2
-
-      : item.status === "Pending"
-
-      ? Clock3
-
-      : XCircle;
-
-  const statusColor =
-
-    item.status === "Completed"
-
-      ? "text-[#00C076]"
-
-      : item.status === "Pending"
-
-      ? "text-[#F6C344]"
-
-      : "text-[#FF4D67]";
+function MobileRow({ item }) {
+  const status = getStatus(item.status);
+  const StatusIcon = status.Icon;
 
   return (
-
     <div
       className="
-      border-b
-      border-white/5
-
-      p-5
-
-      last:border-none
+        border-b
+        border-white/5
+        p-5
+        last:border-none
       "
     >
-
-      <div className="flex justify-between">
-
+      <div className="flex justify-between gap-3">
         <div>
-
           <h3 className="font-semibold">
-
-            {item.amount}
-
+            {getAmount(item)}
           </h3>
 
           <p className="mt-1 text-sm text-zinc-500">
-
-            {item.network}
-
+            {item.paymentMethod === "UPI"
+              ? "UPI"
+              : item.network}
           </p>
-
         </div>
 
         <div
-          className="
-          flex
-
-          items-center
-
-          gap-2
-          "
+          className={`
+            flex
+            items-center
+            gap-2
+            ${status.color}
+          `}
         >
+          <StatusIcon size={18} />
 
-          <StatusIcon
-            size={18}
-            className={statusColor}
-          />
-
-          <span
-            className={`
-            text-sm
-
-            ${statusColor}
-            `}
-          >
-
-            {item.status}
-
+          <span className="text-sm">
+            {status.label}
           </span>
-
         </div>
-
       </div>
 
       <p
         className="
-        mt-4
-
-        break-all
-
-        font-mono
-
-        text-xs
-
-        text-zinc-500
+          mt-4
+          break-all
+          font-mono
+          text-xs
+          text-zinc-500
         "
       >
-
-        {item.hash}
-
+        {getReference(item)}
       </p>
 
       <p
         className="
-        mt-3
-
-        text-xs
-
-        text-zinc-600
+          mt-3
+          text-xs
+          text-zinc-600
         "
       >
-
-        {item.date}
-
+        {getDate(item)}
       </p>
-
     </div>
-
   );
-
 }
