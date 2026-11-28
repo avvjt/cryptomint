@@ -48,11 +48,7 @@ export default function Deposit() {
 
       />
 
-      <DepositHistory
-
-        history={deposit.history}
-
-      />
+      <DepositHistory />
 
     </div>
 
