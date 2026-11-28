@@ -16,6 +16,18 @@ const API = import.meta.env.VITE_API_BASE_URL;
 const Admin = () => {
   const [activeTab, setActiveTab] = useState("deposits");
 
+  // UPI SETTINGS STATES
+const [upiSettings, setUpiSettings] = useState({
+  upiId: "",
+  payeeName: "",
+  isActive: false,
+});
+
+const [settingsLoading, setSettingsLoading] = useState(false);
+const [settingsSaving, setSettingsSaving] = useState(false);
+const [settingsError, setSettingsError] = useState("");
+const [settingsMessage, setSettingsMessage] = useState("");
+
   const [deposits, setDeposits] = useState([]);
   const [withdrawals, setWithdrawals] = useState([]);
 
