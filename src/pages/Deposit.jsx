@@ -9,6 +9,7 @@ import DepositAddress from "../components/deposit/DepositAddress";
 import UploadHash from "../components/deposit/UploadHash";
 import DepositGuide from "../components/deposit/DepositGuide";
 import DepositHistory from "../components/deposit/DepositHistory";
+import UpiDeposit from "../components/deposit/UpiDeposit";
 
 export default function Deposit() {
   const [selected, setSelected] = useState("BEP20");
@@ -47,17 +48,7 @@ export default function Deposit() {
         </>
       )}
 
-      {selected === "UPI" && (
-        <div className="rounded-[32px] border border-white/5 bg-[#111318] p-6">
-          <h2 className="text-xl font-bold">
-            UPI Deposit
-          </h2>
-
-          <p className="mt-2 text-sm text-zinc-400">
-            UPI deposit interface is coming in the next step.
-          </p>
-        </div>
-      )}
+      {selected === "UPI" && <UpiDeposit />}
 
       <DepositHistory />
     </div>
