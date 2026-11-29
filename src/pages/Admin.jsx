@@ -174,6 +174,54 @@ const [settingsMessage, setSettingsMessage] = useState("");
   fetchUpiSettings();
 }, []);
 
+  
+const reviewDeposit = async (depositId, action) => {
+  try {
+    let reason = "";
+
+    if (action === "reject") {
+      reason = window.prompt("Enter rejection reason:");
+
+      if (!reason?.trim()) return;
+    }
+
+    if (action === "approve") {
+      const confirmed = window.confirm(
+        "Have you verified the actual incoming payment in your UPI/bank account or verified the blockchain transaction?"
+      );
+
+      if (!confirmed) return;
+    }
+
+    const response = await fetch(
+      `${API}/api/admin/deposits/${depositId}/${action}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(
+          action === "reject" ? { reason } : {}
+        ),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Deposit review failed");
+    }
+
+    alert(data.message || "Deposit updated successfully.");
+
+    await fetchAdminData(true);
+  } catch (error) {
+    alert(error.message || "Deposit review failed.");
+  }
+};
+  
+
   // ==========================================
   // UPDATE WITHDRAWAL
   // ==========================================
