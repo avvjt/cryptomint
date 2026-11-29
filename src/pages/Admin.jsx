@@ -641,191 +641,185 @@ const reviewDeposit = async (depositId, action) => {
             DEPOSITS
         ====================================== */}
 
-        {activeTab === "deposits" && (
-          <div className="rounded-2xl border border-white/10 bg-[#0d1117] overflow-hidden">
+        
+{activeTab === "deposits" && (
+  <div className="rounded-2xl border border-white/10 bg-[#0d1117] overflow-hidden">
 
-            <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+    <div className="px-5 py-4 border-b border-white/10">
+      <h2 className="font-medium">Deposit Requests</h2>
+      <p className="text-xs text-gray-500 mt-1">
+        Review BEP20 and UPI deposit requests
+      </p>
+    </div>
 
-              <div>
-                <h2 className="font-medium">
-                  Deposit History
-                </h2>
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b border-white/10 text-xs text-gray-500">
+            <th className="text-left px-5 py-4">User</th>
+            <th className="text-left px-5 py-4">Payment</th>
+            <th className="text-left px-5 py-4">Reference</th>
+            <th className="text-left px-5 py-4">Status</th>
+            <th className="text-left px-5 py-4">Date</th>
+            <th className="text-left px-5 py-4">Action</th>
+          </tr>
+        </thead>
 
-                <p className="text-xs text-gray-500 mt-1">
-                  Automatic blockchain deposits
-                </p>
-              </div>
+        <tbody>
+          {deposits.length === 0 ? (
+            <tr>
+              <td colSpan="6" className="text-center py-16 text-gray-500">
+                No deposit requests found
+              </td>
+            </tr>
+          ) : (
+            deposits.map((deposit) => {
+              const status = statusStyle(deposit.status);
+              const isUpi = deposit.paymentMethod === "UPI";
 
-              <Wallet
-                size={18}
-                className="text-gray-600"
-              />
+              return (
+                <tr
+                  key={deposit._id}
+                  className="border-b border-white/[0.06] last:border-0 align-top"
+                >
+                  <td className="px-5 py-4">
+                    <div className="font-medium text-gray-200">
+                      {deposit.user?.name || "Unknown User"}
+                    </div>
+                    <div className="text-xs text-gray-500 mt-1">
+                      {deposit.user?.email || "-"}
+                    </div>
+                  </td>
 
-            </div>
+                  <td className="px-5 py-4">
+                    {isUpi ? (
+                      <>
+                        <div className="font-semibold text-white">
+                          ₹{Number(deposit.inrAmount || 0).toLocaleString("en-IN")}
+                        </div>
+                        <div className="text-xs text-emerald-400 mt-1">
+                          {Number(deposit.amount || 0).toFixed(6)} USDT
+                        </div>
+                        <div className="text-xs text-gray-500 mt-1">
+                          Rate: ₹{Number(deposit.exchangeRate || 0).toFixed(4)}
+                        </div>
+                        <span className="inline-block mt-2 text-[10px] rounded-full border border-blue-500/20 bg-blue-500/10 text-blue-400 px-2 py-1">
+                          UPI
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <div className="font-semibold text-white">
+                          {Number(deposit.amount || 0).toFixed(6)} USDT
+                        </div>
+                        <div className="text-xs text-gray-500 mt-1">
+                          BEP20
+                        </div>
+                      </>
+                    )}
+                  </td>
 
-            <div className="overflow-x-auto">
-
-              <table className="w-full text-sm">
-
-                <thead>
-                  <tr className="border-b border-white/10 text-xs text-gray-500">
-
-                    <th className="text-left px-5 py-4 font-medium">
-                      User
-                    </th>
-
-                    <th className="text-left px-5 py-4 font-medium">
-                      Amount
-                    </th>
-
-                    <th className="text-left px-5 py-4 font-medium">
-                      Deposit Address
-                    </th>
-
-                    <th className="text-left px-5 py-4 font-medium">
-                      Transaction
-                    </th>
-
-                    <th className="text-left px-5 py-4 font-medium">
-                      Status
-                    </th>
-
-                    <th className="text-left px-5 py-4 font-medium">
-                      Date
-                    </th>
-
-                  </tr>
-                </thead>
-
-                <tbody>
-
-                  {deposits.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan="6"
-                        className="text-center py-16 text-gray-500"
-                      >
-                        No deposits yet
-                      </td>
-                    </tr>
-                  ) : (
-                    deposits.map((deposit) => {
-                      const status =
-                        statusStyle(deposit.status);
-
-                      return (
-                        <tr
-                          key={deposit._id}
-                          className="border-b border-white/[0.06] last:border-0 hover:bg-white/[0.02] transition"
-                        >
-
-                          <td className="px-5 py-4">
-
-                            <div className="font-medium text-gray-200">
-                              {deposit.user?.fullName ||
-                                "Unknown User"}
-                            </div>
-
-                            <div className="text-xs text-gray-500 mt-1">
-                              {deposit.user?.email || "-"}
-                            </div>
-
-                          </td>
-
-                          <td className="px-5 py-4">
-
-                            <div className="font-medium text-white">
-                              {Number(
-                                deposit.amount
-                              ).toFixed(4)}
-                            </div>
-
-                            <div className="text-xs text-gray-500">
-                              USDT · BEP20
-                            </div>
-
-                          </td>
-
-                          <td className="px-5 py-4">
-
-                            <div className="flex items-center gap-2">
-
-                              <span className="font-mono text-xs text-gray-400">
-                                {shortAddress(
-                                  deposit.depositAddress
-                                )}
-                              </span>
-
-                              <button
-                                onClick={() =>
-                                  copyText(
-                                    deposit.depositAddress
-                                  )
-                                }
-                                className="text-gray-600 hover:text-white transition"
-                              >
-                                <Copy size={14} />
-                              </button>
-
-                            </div>
-
-                          </td>
-
-                          <td className="px-5 py-4">
-
-                            <div className="flex items-center gap-2">
-
-                              <span className="font-mono text-xs text-gray-400">
-                                {shortAddress(
-                                  deposit.txHash
-                                )}
-                              </span>
-
-                              <button
-                                onClick={() =>
-                                  copyText(
-                                    deposit.txHash
-                                  )
-                                }
-                                className="text-gray-600 hover:text-white transition"
-                              >
-                                <Copy size={14} />
-                              </button>
-
-                            </div>
-
-                          </td>
-
-                          <td className="px-5 py-4">
-
-                            <span
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs ${status.wrapper}`}
-                            >
-                              {status.icon}
-                              {deposit.status}
+                  <td className="px-5 py-4">
+                    {isUpi ? (
+                      <div className="space-y-2">
+                        <div>
+                          <p className="text-[10px] text-gray-500 mb-1">UTR</p>
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-xs text-gray-300">
+                              {deposit.utr || "-"}
                             </span>
-
-                          </td>
-
-                          <td className="px-5 py-4 text-xs text-gray-500 whitespace-nowrap">
-                            {formatDate(
-                              deposit.createdAt
+                            {deposit.utr && (
+                              <button
+                                onClick={() => copyText(deposit.utr)}
+                                className="text-gray-500 hover:text-white"
+                              >
+                                <Copy size={13} />
+                              </button>
                             )}
-                          </td>
+                          </div>
+                        </div>
 
-                        </tr>
-                      );
-                    })
-                  )}
+                        <div>
+                          <p className="text-[10px] text-gray-500 mb-1">Paid to</p>
+                          <p className="text-xs text-gray-300">
+                            {deposit.paymentDetails?.upiId || "-"}
+                          </p>
+                        </div>
 
-                </tbody>
+                        {deposit.paymentScreenshot?.url && (
+                          <a
+                            href={deposit.paymentScreenshot.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-block text-xs text-blue-400 hover:text-blue-300 underline"
+                          >
+                            View payment screenshot
+                          </a>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        <p className="font-mono text-xs text-gray-400">
+                          {shortAddress(deposit.txHash)}
+                        </p>
+                        <p className="font-mono text-[10px] text-gray-600">
+                          {shortAddress(deposit.depositAddress)}
+                        </p>
+                        {deposit.txHash && (
+                          <button
+                            onClick={() => copyText(deposit.txHash)}
+                            className="text-xs text-gray-500 hover:text-white"
+                          >
+                            Copy hash
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </td>
 
-              </table>
+                  <td className="px-5 py-4">
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs ${status.wrapper}`}>
+                      {status.icon}
+                      {deposit.status}
+                    </span>
+                  </td>
 
-            </div>
+                  <td className="px-5 py-4 text-xs text-gray-500 whitespace-nowrap">
+                    {formatDate(deposit.submittedAt || deposit.createdAt)}
+                  </td>
 
-          </div>
-        )}
+                  <td className="px-5 py-4">
+                    {["PENDING", "UNDER_REVIEW"].includes(deposit.status) ? (
+                      <div className="flex flex-col gap-2 min-w-[90px]">
+                        <button
+                          onClick={() => reviewDeposit(deposit._id, "approve")}
+                          className="px-3 py-2 rounded-lg bg-emerald-500 text-black text-xs font-semibold hover:bg-emerald-400"
+                        >
+                          Approve
+                        </button>
+
+                        <button
+                          onClick={() => reviewDeposit(deposit._id, "reject")}
+                          className="px-3 py-2 rounded-lg border border-red-500/20 bg-red-500/10 text-red-400 text-xs hover:bg-red-500/20"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-gray-600">Final</span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })
+          )}
+        </tbody>
+      </table>
+    </div>
+  </div>
+)}
+                            
+
 
         {/* ======================================
             WITHDRAWALS
