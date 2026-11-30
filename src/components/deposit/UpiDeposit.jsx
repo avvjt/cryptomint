@@ -147,11 +147,18 @@ export default function UpiDeposit() {
 
       setInfo(quoteData);
 
-      const formData = new FormData();
+      
+const formData = new FormData();
 
-      formData.append("inrAmount", inrAmount.toFixed(2));
-      formData.append("utr", utr.trim());
-      formData.append("screenshot", screenshot);
+if (!info?.quoteToken) {
+  throw new Error("Exchange-rate quote missing. Please refresh.");
+}
+
+formData.append("inrAmount", inrAmount.toFixed(2));
+formData.append("utr", utr.trim());
+formData.append("screenshot", screenshot);
+formData.append("quoteToken", info.quoteToken);
+
 
       const response = await fetch(
         `${API}/api/deposits/upi`,
