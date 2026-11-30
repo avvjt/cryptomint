@@ -126,27 +126,6 @@ export default function UpiDeposit() {
     try {
       setSubmitting(true);
 
-      // Refresh the rate immediately before submission.
-      // The backend uses the same cached quote when available.
-      const quoteResponse = await fetch(
-        `${API}/api/deposits/upi-info`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      const quoteData = await quoteResponse.json();
-
-      if (!quoteResponse.ok) {
-        throw new Error(
-          quoteData.message || "Unable to refresh exchange rate."
-        );
-      }
-
-      setInfo(quoteData);
-
       
 const formData = new FormData();
 
