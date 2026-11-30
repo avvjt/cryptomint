@@ -159,7 +159,7 @@ formData.append("quoteToken", info.quoteToken);
       }
 
       setMessage(
-        `Deposit submitted successfully! ${Number(data.amount).toFixed(6)} USDT is awaiting admin approval.`
+        `Deposit submitted successfully! ${Number(data.deposit.amount).toFixed(6)} USDT is awaiting admin approval.`
       );
 
       setUtr("");
