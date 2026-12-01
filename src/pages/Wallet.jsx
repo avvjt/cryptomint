@@ -817,6 +817,12 @@ function WithdrawPanel({
     setAddress,
   ] = useState("");
 
+  const [network, setNetwork] = useState("BEP20");
+
+const [inrAmount, setInrAmount] = useState("");
+
+const [upiId, setUpiId] = useState("");
+
 
   const [
     error,
