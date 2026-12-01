@@ -3,6 +3,7 @@ import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { useAccountStatusContext } from "../../context/AccountStatusContext";
 import { WALLET_CONFIG } from "../../config/walletConfig";
+import UpiDeposit from "../deposit/UpiDeposit";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_URL ||
@@ -24,6 +25,7 @@ export default function DepositVerificationCard() {
   const [formError, setFormError] = useState("");
   const [requestSubmitted, setRequestSubmitted] = useState(false);
   const [requestMessage, setRequestMessage] = useState("");
+  const [selectedMethod, setSelectedMethod] = useState("BEP20");
 
   const copyAddress = async () => {
     if (!depositAddress) return;
@@ -115,7 +117,28 @@ export default function DepositVerificationCard() {
   };
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#1A1E24] bg-[#0D1014]">
+    <>
+      <div className="mb-4 grid grid-cols-2 gap-3">
+        {["BEP20", "UPI"].map((method) => (
+          <button
+            key={method}
+            type="button"
+            onClick={() => setSelectedMethod(method)}
+            className={`rounded-xl border p-4 text-sm font-semibold transition ${
+              selectedMethod === method
+                ? "border-[#4D8DFF] bg-[#4D8DFF]/10 text-white"
+                : "border-[#1A1E24] bg-[#0D1014] text-[#737B89]"
+            }`}
+          >
+            {method === "BEP20" ? "USDT (BEP20)" : "UPI (INR)"}
+          </button>
+        ))}
+      </div>
+
+      {selectedMethod === "UPI" ? (
+        <UpiDeposit />
+      ) : (
+        <section className="overflow-hidden rounded-2xl border border-[#1A1E24] bg-[#0D1014]">
       <div className="flex items-start justify-between gap-4 border-b border-[#1A1E24] p-5">
         <div>
           <p className="text-sm font-semibold">
@@ -334,10 +357,11 @@ export default function DepositVerificationCard() {
           </button>
         </div>
       </div>
-    </section>
+            </section>
+      )}
+    </>
   );
 }
-
 function InfoBox({ label, value }) {
   return (
     <div className="rounded-xl border border-[#1A1E24] bg-[#090B0E] p-3">
