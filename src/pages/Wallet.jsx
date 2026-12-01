@@ -979,21 +979,41 @@ const [upiId, setUpiId] = useState("");
             "
           >
 
-            <SummaryRow
-              label="Amount"
-              value={`${Number(amount).toFixed(2)} USDT`}
-            />
+            {network === "UPI" ? (
+  <>
+    <SummaryRow
+      label="INR Amount"
+      value={`₹${Number(inrAmount).toLocaleString("en-IN")}`}
+    />
 
-            <SummaryRow
-              label="Address"
-              value={withdrawalResult?.destinationAddress || address}
-            />
+    <SummaryRow
+      label="UPI ID"
+      value={upiId}
+    />
 
-            <SummaryRow
-              label="Network"
-              value="BEP20"
-            />
+    <SummaryRow
+      label="Network"
+      value="UPI"
+    />
+  </>
+) : (
+  <>
+    <SummaryRow
+      label="Amount"
+      value={`${Number(amount).toFixed(2)} USDT`}
+    />
 
+    <SummaryRow
+      label="Address"
+      value={withdrawalResult?.destinationAddress || address}
+    />
+
+    <SummaryRow
+      label="Network"
+      value="BEP20"
+    />
+  </>
+)}
             <SummaryRow
               label="Processing"
               value="Up to 24 hours"
