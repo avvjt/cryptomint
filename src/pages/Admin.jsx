@@ -1003,7 +1003,7 @@ const reviewDeposit = async (depositId, action) => {
                                   onClick={() =>
                                     updateWithdrawal(
                                       withdrawal._id,
-                                      "PROCESSING"
+                                      "PROCESSING", withdrawal.network
                                     )
                                   }
                                   className="px-3 py-2 rounded-lg bg-white text-black text-xs font-medium hover:bg-gray-200 transition"
@@ -1015,7 +1015,7 @@ const reviewDeposit = async (depositId, action) => {
                                   onClick={() =>
                                     updateWithdrawal(
                                       withdrawal._id,
-                                      "FAILED"
+                                      "FAILED", withdrawal.network
                                     )
                                   }
                                   className="px-3 py-2 rounded-lg border border-red-500/20 bg-red-500/10 text-red-400 text-xs hover:bg-red-500/20 transition"
@@ -1034,7 +1034,7 @@ const reviewDeposit = async (depositId, action) => {
                                   onClick={() =>
                                     updateWithdrawal(
                                       withdrawal._id,
-                                      "COMPLETED"
+                                      "COMPLETED", withdrawal.network
                                     )
                                   }
                                   className="px-3 py-2 rounded-lg bg-emerald-500 text-black text-xs font-semibold hover:bg-emerald-400 transition"
@@ -1046,7 +1046,7 @@ const reviewDeposit = async (depositId, action) => {
                                   onClick={() =>
                                     updateWithdrawal(
                                       withdrawal._id,
-                                      "FAILED"
+                                      "FAILED", withdrawal.network
                                     )
                                   }
                                   className="px-3 py-2 rounded-lg border border-red-500/20 bg-red-500/10 text-red-400 text-xs hover:bg-red-500/20 transition"
