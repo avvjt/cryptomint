@@ -1260,6 +1260,45 @@ const [upiId, setUpiId] = useState("");
 
       </div>
 
+      {/* Withdrawal Network */}
+
+<div className="mt-5">
+  <label className="block text-xs text-[#737B89] mb-2">
+    Withdrawal method
+  </label>
+
+  <div className="grid grid-cols-2 gap-2">
+    <button
+      type="button"
+      onClick={() => {
+        setNetwork("BEP20");
+        setError("");
+      }}
+      className={`rounded-xl border py-3 text-sm font-medium ${
+        network === "BEP20"
+          ? "border-[#4D8DFF] bg-[#4D8DFF]/10 text-white"
+          : "border-[#1A1E24] text-[#737B89]"
+      }`}
+    >
+      BEP20
+    </button>
+
+    <button
+      type="button"
+      onClick={() => {
+        setNetwork("UPI");
+        setError("");
+      }}
+      className={`rounded-xl border py-3 text-sm font-medium ${
+        network === "UPI"
+          ? "border-[#4D8DFF] bg-[#4D8DFF]/10 text-white"
+          : "border-[#1A1E24] text-[#737B89]"
+      }`}
+    >
+      UPI (INR)
+    </button>
+  </div>
+</div>
 
       {/* Available */}
 
