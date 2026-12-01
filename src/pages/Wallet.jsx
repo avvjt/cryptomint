@@ -1484,7 +1484,7 @@ const handleSubmit = async (event) => {
           </span>
 
           <span className="text-white">
-            {WALLET_CONFIG.network}
+            {network}
           </span>
 
         </div>
