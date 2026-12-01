@@ -226,19 +226,17 @@ const reviewDeposit = async (depositId, action) => {
   // UPDATE WITHDRAWAL
   // ==========================================
 
-  const updateWithdrawal = async (
-    withdrawalId,
-    status
-  ) => {
+  const updateWithdrawal = async (withdrawalId, status, network) => {
     try {
       let txHash = "";
       let failureReason = "";
 
       if (status === "COMPLETED") {
         txHash = window.prompt(
-          "Enter the real blockchain transaction hash:"
-        );
-
+  network === "UPI"
+    ? "Enter the UPI payout UTR/reference:"
+    : "Enter the real blockchain transaction hash:"
+);
         if (!txHash?.trim()) {
           return;
         }
