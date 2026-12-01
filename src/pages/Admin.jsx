@@ -918,43 +918,51 @@ const reviewDeposit = async (depositId, action) => {
                           </td>
 
                           <td className="px-5 py-4">
-
-                            <div className="font-medium text-white">
-                              {Number(
-                                withdrawal.amount
-                              ).toFixed(4)}
-                            </div>
-
-                            <div className="text-xs text-gray-500">
-                              USDT · BEP20
-                            </div>
-
-                          </td>
+  {withdrawal.network === "UPI" ? (
+    <>
+      <div className="font-medium text-white">
+        ₹{Number(withdrawal.inrAmount).toLocaleString("en-IN")}
+      </div>
+      <div className="text-xs text-gray-500">
+        {Number(withdrawal.amount).toFixed(6)} USDT · UPI
+      </div>
+      <div className="text-xs text-gray-500">
+        Rate: ₹{Number(withdrawal.exchangeRate).toFixed(2)}
+      </div>
+    </>
+  ) : (
+    <>
+      <div className="font-medium text-white">
+        {Number(withdrawal.amount).toFixed(4)}
+      </div>
+      <div className="text-xs text-gray-500">
+        USDT · BEP20
+      </div>
+    </>
+  )}
+</td>
 
                           <td className="px-5 py-4">
-
-                            <div className="flex items-center gap-2">
-
-                              <span className="font-mono text-xs text-gray-400">
-                                {shortAddress(
-                                  withdrawal.destinationAddress
-                                )}
-                              </span>
-
-                              <button
-                                onClick={() =>
-                                  copyText(
-                                    withdrawal.destinationAddress
-                                  )
-                                }
-                                className="text-gray-600 hover:text-white transition"
-                              >
-                                <Copy size={14} />
-                              </button>
-
-                            </div>
-
-                          </td>
+  <div className="flex items-center gap-2">
+    <span className="font-mono text-xs text-gray-400">
+      {withdrawal.network === "UPI"
+        ? withdrawal.destinationUpiId
+        : shortAddress(withdrawal.destinationAddress)}
+    </span>
+    <button
+      onClick={() =>
+        copyText(
+          withdrawal.network === "UPI"
+            ? withdrawal.destinationUpiId
+            : withdrawal.destinationAddress
+        )
+      }
+      className="text-gray-600 hover:text-white transition"
+    >
+      <Copy size={14} />
+    </button>
+  </div>
+</td>
 
                           <td className="px-5 py-4">
 
