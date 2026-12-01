@@ -1324,80 +1324,72 @@ const [upiId, setUpiId] = useState("");
 
       {/* Amount */}
 
-      <label
-        className="
-          mt-5
-          block
-          text-xs
-          text-[#737B89]
-        "
+{network === "BEP20" ? (
+  <>
+    <label className="mt-5 block text-xs text-[#737B89]">
+      Withdrawal amount
+    </label>
+
+    <div className="mt-2 flex items-center rounded-xl border border-[#1A1E24] bg-[#090B0E] px-4">
+      <input
+        type="number"
+        inputMode="decimal"
+        min={WALLET_CONFIG.minimumWithdrawal}
+        max={availableBalance}
+        step="0.01"
+        value={amount}
+        onChange={(event) => {
+          setAmount(event.target.value);
+          setError("");
+        }}
+        placeholder="0.00"
+        className="min-w-0 flex-1 bg-transparent py-3 text-sm text-white outline-none placeholder:text-[#454C57]"
+      />
+
+      <button
+        type="button"
+        onClick={handleMax}
+        className="mr-3 text-xs font-semibold text-[#4D8DFF]"
       >
-        Withdrawal amount
-      </label>
+        MAX
+      </button>
 
-      <div
-        className="
-          mt-2
-          flex
-          items-center
-          rounded-xl
-          border
-          border-[#1A1E24]
-          bg-[#090B0E]
-          px-4
-        "
-      >
+      <span className="text-sm text-[#737B89]">USDT</span>
+    </div>
 
-        <input
-          type="number"
-          inputMode="decimal"
-          min={WALLET_CONFIG.minimumWithdrawal}
-          max={availableBalance}
-          step="0.01"
-          value={amount}
-          onChange={(event) => {
-            setAmount(event.target.value);
-            setError("");
-          }}
-          placeholder="0.00"
-          className="
-            min-w-0
-            flex-1
-            bg-transparent
-            py-3
-            text-sm
-            text-white
-            outline-none
-            placeholder:text-[#454C57]
-          "
-        />
+    <p className="mt-2 text-xs text-[#737B89]">
+      Minimum withdrawal: {WALLET_CONFIG.minimumWithdrawal} USDT
+    </p>
+  </>
+) : (
+  <>
+    <label className="mt-5 block text-xs text-[#737B89]">
+      Withdrawal amount
+    </label>
 
+    <div className="mt-2 flex items-center rounded-xl border border-[#1A1E24] bg-[#090B0E] px-4">
+      <span className="text-sm text-[#737B89]">₹</span>
 
-        <button
-          type="button"
-          onClick={handleMax}
-          className="
-            mr-3
-            text-xs
-            font-semibold
-            text-[#4D8DFF]
-          "
-        >
-          MAX
-        </button>
+      <input
+        type="number"
+        inputMode="decimal"
+        min="1000"
+        step="0.01"
+        value={inrAmount}
+        onChange={(event) => {
+          setInrAmount(event.target.value);
+          setError("");
+        }}
+        placeholder="1000"
+        className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm text-white outline-none placeholder:text-[#454C57]"
+      />
+    </div>
 
-
-        <span className="text-sm text-[#737B89]">
-          USDT
-        </span>
-
-      </div>
-
-
-      <p className="mt-2 text-xs text-[#737B89]">
-        Minimum withdrawal:{" "}
-        {WALLET_CONFIG.minimumWithdrawal} USDT
-      </p>
+    <p className="mt-2 text-xs text-[#737B89]">
+      Minimum UPI withdrawal: ₹1,000
+    </p>
+  </>
+)}
 
 
       {/* Address */}
