@@ -1051,6 +1051,8 @@ the request. UPI payouts are processed manually.
             setWithdrawalResult(null);
             setAmount("");
             setAddress("");
+            setInrAmount("");
+setUpiId("");
             setError("");
           }}
           className="
