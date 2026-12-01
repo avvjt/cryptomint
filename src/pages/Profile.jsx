@@ -82,11 +82,12 @@ export default function Profile() {
         const user = data.user;
 
         const nextProfile = {
-          fullName: user.fullName || "CryptoMintX User",
-          username: user.username || "user",
-          email: user.email || "",
-          avatar: user.avatarUrl || "",
-        };
+  fullName: user.fullName || "CryptoMintX User",
+  username: user.username || "user",
+  email: user.email || "",
+  avatar: user.avatarUrl || "",
+  role: user.role || "USER",
+};
 
         setProfile(nextProfile);
         setForm(nextProfile);
@@ -801,6 +802,29 @@ export default function Profile() {
           </div>
 
         </section>
+
+        {profile.role === "ADMIN" && (
+  <section className="mt-5 rounded-2xl border border-[#1A1E24] bg-[#0D1014] p-5">
+    <div className="flex items-center justify-between gap-4">
+      <div>
+        <p className="text-sm font-semibold">
+          Admin Dashboard
+        </p>
+        <p className="mt-1 text-xs text-[#737B89]">
+          Manage users, deposits and withdrawals.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => navigate("/admin")}
+        className="shrink-0 rounded-xl bg-[#4D8DFF] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#3D7EF0]"
+      >
+        Admin Access
+      </button>
+    </div>
+  </section>
+)}
 
 
         {/* =====================================================
