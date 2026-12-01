@@ -1394,57 +1394,54 @@ const [upiId, setUpiId] = useState("");
 
       {/* Address */}
 
-      <label
-        className="
-          mt-5
-          block
-          text-xs
-          text-[#737B89]
-        "
-      >
-        BEP20 withdrawal address
-      </label>
+      {/* Destination */}
 
-      <input
-        type="text"
-        value={address}
-        onChange={(event) => {
-          setAddress(event.target.value);
-          setError("");
-        }}
-        placeholder="0x..."
-        autoComplete="off"
-        spellCheck="false"
-        className="
-          mt-2
-          w-full
-          rounded-xl
-          border
-          border-[#1A1E24]
-          bg-[#090B0E]
-          px-4
-          py-3
-          text-sm
-          text-white
-          outline-none
-          placeholder:text-[#454C57]
-          focus:border-[#4D8DFF]
-        "
-      />
+{network === "BEP20" ? (
+  <>
+    <label className="mt-5 block text-xs text-[#737B89]">
+      BEP20 withdrawal address
+    </label>
 
+    <input
+      type="text"
+      value={address}
+      onChange={(event) => {
+        setAddress(event.target.value);
+        setError("");
+      }}
+      placeholder="0x..."
+      autoComplete="off"
+      spellCheck="false"
+      className="mt-2 w-full rounded-xl border border-[#1A1E24] bg-[#090B0E] px-4 py-3 text-sm text-white outline-none placeholder:text-[#454C57] focus:border-[#4D8DFF]"
+    />
 
-      <p
-        className="
-          mt-2
-          text-xs
-          leading-5
-          text-[#737B89]
-        "
-      >
-        Only use a BEP20-compatible address.
-        Sending funds to the wrong network may result
-        in permanent loss.
-      </p>
+    <p className="mt-2 text-xs leading-5 text-[#737B89]">
+      Only use a BEP20-compatible address. Sending funds to the wrong network may result in permanent loss.
+    </p>
+  </>
+) : (
+  <>
+    <label className="mt-5 block text-xs text-[#737B89]">
+      UPI ID
+    </label>
+
+    <input
+      type="text"
+      value={upiId}
+      onChange={(event) => {
+        setUpiId(event.target.value);
+        setError("");
+      }}
+      placeholder="yourname@upi"
+      autoComplete="off"
+      className="mt-2 w-full rounded-xl border border-[#1A1E24] bg-[#090B0E] px-4 py-3 text-sm text-white outline-none placeholder:text-[#454C57] focus:border-[#4D8DFF]"
+    />
+
+    <p className="mt-2 text-xs text-[#737B89]">
+      Enter the UPI ID where you want to receive your INR payout.
+    </p>
+  </>
+)}
 
 
       {/* Processing notice */}
