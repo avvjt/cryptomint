@@ -1060,157 +1060,132 @@ const [upiId, setUpiId] = useState("");
      SUBMIT
   ========================================================= */
 
-  const handleSubmit = async (event) => {
+  
+const handleSubmit = async (event) => {
+  event.preventDefault();
+  setError("");
 
-    event.preventDefault();
+  if (!isActive) {
+    onActivate();
+    return;
+  }
 
-    setError("");
+  let requestBody = {};
 
-
-    if (!isActive) {
-
-      onActivate();
-
-      return;
-    }
-
-
-    const withdrawalAmount =
-      Number(amount);
-
+  if (network === "BEP20") {
+    const withdrawalAmount = Number(amount);
 
     if (!amount || !Number.isFinite(withdrawalAmount)) {
-
-      setError(
-        "Enter a valid withdrawal amount."
-      );
-
+      setError("Enter a valid withdrawal amount.");
       return;
     }
 
-
-    if (
-      withdrawalAmount <
-      WALLET_CONFIG.minimumWithdrawal
-    ) {
-
+    if (withdrawalAmount < WALLET_CONFIG.minimumWithdrawal) {
       setError(
         `Minimum withdrawal is ${WALLET_CONFIG.minimumWithdrawal} USDT.`
       );
-
       return;
     }
 
+    if (withdrawalAmount > availableBalance) {
+      setError("Withdrawal amount exceeds your available balance.");
+      return;
+    }
+
+    const normalizedAddress = address.trim();
+
+    if (!/^0x[a-fA-F0-9]{40}$/.test(normalizedAddress)) {
+      setError("Enter a valid BEP20 wallet address.");
+      return;
+    }
+
+    requestBody = {
+      network: "BEP20",
+      amount: withdrawalAmount,
+      destinationAddress: normalizedAddress,
+    };
+  } else {
+    const requestedINR = Number(inrAmount);
+    const normalizedUpiId = upiId.trim();
 
     if (
-      withdrawalAmount >
-      availableBalance
+      !inrAmount ||
+      !Number.isFinite(requestedINR) ||
+      requestedINR < 1000
     ) {
-
-      setError(
-        "Withdrawal amount exceeds your available balance."
-      );
-
+      setError("Minimum UPI withdrawal is ₹1,000.");
       return;
     }
 
-
-    const normalizedAddress =
-      address.trim();
-
-
     if (
-      !/^0x[a-fA-F0-9]{40}$/.test(
-        normalizedAddress
+      !/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(
+        normalizedUpiId
       )
     ) {
-
-      setError(
-        "Enter a valid BEP20 wallet address."
-      );
-
+      setError("Enter a valid UPI ID.");
       return;
     }
 
+    requestBody = {
+      network: "UPI",
+      inrAmount: requestedINR,
+      destinationUpiId: normalizedUpiId,
+    };
+  }
 
-    /*
-      ========================================================
-      BACKEND READY
+  try {
+    setSubmitting(true);
 
-      Later this block becomes:
+    const token = localStorage.getItem("token");
 
-      POST /api/withdrawals
-
-      {
-        amount,
-        address,
-        network: "BEP20",
-        asset: "USDT"
-      }
-
-      The backend should create:
-
-      PENDING → PROCESSING → COMPLETED / FAILED
-      ========================================================
-    */
-
-
-    try {
-      setSubmitting(true);
-
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        navigate("/login");
-        return;
-      }
-
-      const res = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL}/api/withdrawals`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            amount: withdrawalAmount,
-            destinationAddress: normalizedAddress,
-          }),
-        }
-      );
-
-      const data = await res.json();
-
-      if (res.status === 401) {
-        localStorage.removeItem("token");
-        navigate("/login");
-        return;
-      }
-
-      if (!res.ok) {
-        setError(
-          data.message ||
-            "Unable to submit withdrawal request."
-        );
-        return;
-      }
-
-      setWithdrawalResult(data.withdrawal || null);
-      setSubmitted(true);
-
-      if (onWithdrawalSubmitted) {
-        await onWithdrawalSubmitted();
-      }
-    } catch (err) {
-      console.error("Withdrawal error:", err);
-      setError(
-        "Unable to connect to the server. Please try again."
-      );
-    } finally {
-      setSubmitting(false);
+    if (!token) {
+      navigate("/login");
+      return;
     }
-  };
+
+    const res = await fetch(
+      `${import.meta.env.VITE_API_BASE_URL}/api/withdrawals`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(requestBody),
+      }
+    );
+
+    const data = await res.json();
+
+    if (res.status === 401) {
+      localStorage.removeItem("token");
+      navigate("/login");
+      return;
+    }
+
+    if (!res.ok) {
+      setError(
+        data.message || "Unable to submit withdrawal request."
+      );
+      return;
+    }
+
+    setWithdrawalResult(data.withdrawal || null);
+    setSubmitted(true);
+
+    if (onWithdrawalSubmitted) {
+      await onWithdrawalSubmitted();
+    }
+  } catch (err) {
+    console.error("Withdrawal error:", err);
+    setError(
+      "Unable to connect to the server. Please try again."
+    );
+  } finally {
+    setSubmitting(false);
+  }
+};
+  
 
 
   /* =========================================================
