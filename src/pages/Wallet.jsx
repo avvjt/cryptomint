@@ -1034,9 +1034,9 @@ const [upiId, setUpiId] = useState("");
           >
 
             <p className="text-xs leading-5 text-[#737B89]">
-              Your request has been recorded locally for
-              frontend testing. The backend will later create
-              and process the actual withdrawal.
+              Your withdrawal request has been submitted successfully.
+Your USDT will remain locked until the admin processes
+the request. UPI payouts are processed manually.
             </p>
 
           </div>
